@@ -4,11 +4,13 @@ import Table from '../components/Table'
 import Badge from '../components/Badge'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
+import ImageLightbox from '../components/ImageLightbox'
 import * as adminApi from '../api/admin'
 import { apiErrorMessage } from '../api/client'
 import { formatDateTime } from '../utils/format'
 
 const STATUS_COLORS = { pending: 'amber', approved: 'green', rejected: 'red' }
+const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
 
 export default function VerificationsPage() {
   const [items, setItems] = useState([])
@@ -32,7 +34,7 @@ export default function VerificationsPage() {
 
   return (
     <div>
-      <PageHeader title="Identity Verifications" subtitle="Review passport submissions and approve or reject them." />
+      <PageHeader title="Identity Verifications" subtitle="Review passport and citizen ID submissions and approve or reject them." />
 
       <div className="mb-4 flex gap-2">
         {['pending', 'approved', 'rejected', ''].map((s) => (
@@ -53,8 +55,14 @@ export default function VerificationsPage() {
       <Table
         columns={[
           { key: 'user', label: 'User', render: (r) => `${r.user.name} (${r.user.phone})` },
-          { key: 'passport_number', label: 'Passport #' },
-          { key: 'passport_expiry', label: 'Expiry' },
+          { key: 'nationality', label: 'Nationality', render: (r) => r.user.nationality || '—' },
+          {
+            key: 'document_type',
+            label: 'Document type',
+            render: (r) => DOCUMENT_LABELS[r.document_type] || r.document_type,
+          },
+          { key: 'document_number', label: 'Document #' },
+          { key: 'document_expiry', label: 'Expiry' },
           { key: 'status', label: 'Status', render: (r) => <Badge color={STATUS_COLORS[r.status]}>{r.status}</Badge> },
           { key: 'created_at', label: 'Submitted', render: (r) => formatDateTime(r.created_at) },
           {
@@ -87,27 +95,29 @@ export default function VerificationsPage() {
 }
 
 function ReviewModal({ verification, onClose, onDone }) {
-  const [passportUrl, setPassportUrl] = useState(null)
+  const documentLabel = DOCUMENT_LABELS[verification.document_type] || verification.document_type
+  const [documentUrl, setDocumentUrl] = useState(null)
   const [selfieUrl, setSelfieUrl] = useState(null)
   const [imgError, setImgError] = useState(null)
   const [reason, setReason] = useState('')
   const [showRejectForm, setShowRejectForm] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  const [lightbox, setLightbox] = useState(null)
 
   useEffect(() => {
-    let passport, selfie
-    Promise.all([adminApi.getPassportImageUrl(verification.id), adminApi.getSelfieImageUrl(verification.id)])
-      .then(([p, s]) => {
-        passport = p
+    let docUrl, selfie
+    Promise.all([adminApi.getDocumentImageUrl(verification.id), adminApi.getSelfieImageUrl(verification.id)])
+      .then(([d, s]) => {
+        docUrl = d
         selfie = s
-        setPassportUrl(p)
+        setDocumentUrl(d)
         setSelfieUrl(s)
       })
       .catch((err) => setImgError(apiErrorMessage(err)))
 
     return () => {
-      if (passport) URL.revokeObjectURL(passport)
+      if (docUrl) URL.revokeObjectURL(docUrl)
       if (selfie) URL.revokeObjectURL(selfie)
     }
   }, [verification.id])
@@ -149,20 +159,29 @@ function ReviewModal({ verification, onClose, onDone }) {
 
       <div className="mb-4 space-y-1 text-sm">
         <div className="flex justify-between">
-          <span className="text-slate-500">Passport number</span>
-          <span className="font-medium text-slate-800">{verification.passport_number}</span>
+          <span className="text-slate-500">Nationality</span>
+          <span className="font-medium text-slate-800">{verification.user.nationality || '—'}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">{documentLabel} number</span>
+          <span className="font-medium text-slate-800">{verification.document_number}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-slate-500">Expiry</span>
-          <span className="font-medium text-slate-800">{verification.passport_expiry}</span>
+          <span className="font-medium text-slate-800">{verification.document_expiry}</span>
         </div>
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div>
-          <p className="mb-1 text-xs font-semibold text-slate-500">Passport photo</p>
-          {passportUrl ? (
-            <img src={passportUrl} alt="Passport" className="h-40 w-full rounded-lg border border-slate-200 object-cover" />
+          <p className="mb-1 text-xs font-semibold text-slate-500">{documentLabel} photo</p>
+          {documentUrl ? (
+            <img
+              src={documentUrl}
+              alt={documentLabel}
+              onClick={() => setLightbox({ src: documentUrl, alt: documentLabel })}
+              className="h-40 w-full cursor-zoom-in rounded-lg border border-slate-200 object-cover transition hover:opacity-90"
+            />
           ) : (
             <div className="flex h-40 w-full items-center justify-center rounded-lg border border-slate-200 text-xs text-slate-400">
               Loading…
@@ -172,7 +191,12 @@ function ReviewModal({ verification, onClose, onDone }) {
         <div>
           <p className="mb-1 text-xs font-semibold text-slate-500">Selfie</p>
           {selfieUrl ? (
-            <img src={selfieUrl} alt="Selfie" className="h-40 w-full rounded-lg border border-slate-200 object-cover" />
+            <img
+              src={selfieUrl}
+              alt="Selfie"
+              onClick={() => setLightbox({ src: selfieUrl, alt: 'Selfie' })}
+              className="h-40 w-full cursor-zoom-in rounded-lg border border-slate-200 object-cover transition hover:opacity-90"
+            />
           ) : (
             <div className="flex h-40 w-full items-center justify-center rounded-lg border border-slate-200 text-xs text-slate-400">
               Loading…
@@ -180,6 +204,8 @@ function ReviewModal({ verification, onClose, onDone }) {
           )}
         </div>
       </div>
+
+      <ImageLightbox src={lightbox?.src} alt={lightbox?.alt} onClose={() => setLightbox(null)} />
 
       {verification.status === 'pending' ? (
         showRejectForm ? (

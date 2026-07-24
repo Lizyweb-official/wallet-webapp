@@ -35,8 +35,8 @@ export const rejectVerification = (id, reason) => api.post(`/admin/verifications
 // Document images are behind Bearer auth, so a plain <img src> won't work —
 // fetch as a blob via axios (which attaches the token) and hand back an
 // object URL. Callers must revokeObjectURL() when done to avoid leaking memory.
-export const getPassportImageUrl = async (id) => {
-  const res = await api.get(`/admin/verifications/${id}/passport-image`, { responseType: 'blob' })
+export const getDocumentImageUrl = async (id) => {
+  const res = await api.get(`/admin/verifications/${id}/document-image`, { responseType: 'blob' })
   return URL.createObjectURL(res)
 }
 export const getSelfieImageUrl = async (id) => {

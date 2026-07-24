@@ -11,6 +11,13 @@ import { formatDateTime } from '../utils/format'
 
 const STATUS_COLORS = { active: 'green', deactivated: 'amber', deleted: 'red' }
 const TIER_COLORS = { basic: 'slate', verified: 'blue', premium: 'amber' }
+const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
+
+function formatDocument(r) {
+  if (!r.document_number) return '—'
+  const label = DOCUMENT_LABELS[r.document_type] || r.document_type
+  return `${r.document_number} (${label})`
+}
 
 export default function UsersPage() {
   const [users, setUsers] = useState([])
@@ -80,6 +87,8 @@ export default function UsersPage() {
           { key: 'name', label: 'Name' },
           { key: 'phone', label: 'Phone' },
           { key: 'upi_handle', label: 'UPI handle' },
+          { key: 'nationality', label: 'Nationality', render: (r) => r.nationality || '—' },
+          { key: 'document_number', label: 'ID / Passport #', render: formatDocument },
           { key: 'status', label: 'Status', render: (r) => <Badge color={STATUS_COLORS[r.status]}>{r.status}</Badge> },
           { key: 'tier', label: 'Tier', render: (r) => <Badge color={TIER_COLORS[r.tier]}>{r.tier}</Badge> },
           { key: 'created_at', label: 'Joined', render: (r) => formatDateTime(r.created_at) },
@@ -139,6 +148,17 @@ function ManageUserModal({ user, onClose, onUpdated }) {
   return (
     <Modal open title={`Manage ${user.name}`} onClose={onClose}>
       {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+
+      <div className="mb-4 space-y-1 text-sm">
+        <div className="flex justify-between">
+          <span className="text-slate-500">Nationality</span>
+          <span className="font-medium text-slate-800">{user.nationality || '—'}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">{DOCUMENT_LABELS[user.document_type] || 'ID document'}</span>
+          <span className="font-medium text-slate-800">{user.document_number || '—'}</span>
+        </div>
+      </div>
 
       <div className="space-y-4">
         <div>
