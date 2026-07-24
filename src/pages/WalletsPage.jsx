@@ -10,6 +10,13 @@ import { apiErrorMessage } from '../api/client'
 import { formatCurrency } from '../utils/format'
 
 const STATUS_COLORS = { active: 'green', frozen: 'amber', closed: 'red' }
+const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
+
+function formatOwnerDocument(r) {
+  if (!r.user?.document_number) return '—'
+  const label = DOCUMENT_LABELS[r.user.document_type] || r.user.document_type
+  return `${r.user.document_number} (${label})`
+}
 
 export default function WalletsPage() {
   const [wallets, setWallets] = useState([])
@@ -84,6 +91,8 @@ export default function WalletsPage() {
         columns={[
           { key: 'wallet_number', label: 'Wallet number' },
           { key: 'user', label: 'Owner', render: (r) => (r.user ? `${r.user.name} (${r.user.phone})` : '—') },
+          { key: 'nationality', label: 'Nationality', render: (r) => r.user?.nationality || '—' },
+          { key: 'document_number', label: 'ID / Passport #', render: formatOwnerDocument },
           { key: 'balance', label: 'Balance', render: (r) => formatCurrency(r.balance, r.currency) },
           { key: 'frozen_balance', label: 'Frozen', render: (r) => formatCurrency(r.frozen_balance, r.currency) },
           { key: 'status', label: 'Status', render: (r) => <Badge color={STATUS_COLORS[r.status]}>{r.status}</Badge> },
