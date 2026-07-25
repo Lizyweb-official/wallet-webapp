@@ -24,6 +24,9 @@ export default function TransactionsPage() {
   const [page, setPage] = useState(1)
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -31,14 +34,22 @@ export default function TransactionsPage() {
   const load = useCallback(() => {
     setLoading(true)
     adminApi
-      .listTransactions({ page, type: type || undefined, status: status || undefined, per_page: 15 })
+      .listTransactions({
+        page,
+        type: type || undefined,
+        status: status || undefined,
+        search: search || undefined,
+        from: from || undefined,
+        to: to || undefined,
+        per_page: 15,
+      })
       .then((res) => {
         setItems(res.data)
         setMeta(res.meta)
       })
       .catch((err) => setError(apiErrorMessage(err)))
       .finally(() => setLoading(false))
-  }, [page, type, status])
+  }, [page, type, status, search, from, to])
 
   useEffect(() => {
     load()
@@ -46,7 +57,7 @@ export default function TransactionsPage() {
 
   return (
     <div>
-      <PageHeader title="Transactions" subtitle="Every wallet-to-wallet, wallet-to-bank, and bank-to-wallet transfer." />
+      <PageHeader title="Transactions" subtitle="Every wallet, account, and bank transfer." />
 
       <form
         onSubmit={(e) => {
@@ -54,13 +65,21 @@ export default function TransactionsPage() {
           setPage(1)
           load()
         }}
-        className="mb-4 flex flex-wrap gap-3"
+        className="mb-4 flex flex-wrap items-center gap-3"
       >
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search sender/receiver phone"
+          className="w-56 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+        />
         <select value={type} onChange={(e) => setType(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
           <option value="">All types</option>
           <option value="wallet_to_wallet">Wallet to wallet</option>
           <option value="wallet_to_bank">Wallet to bank</option>
           <option value="bank_to_wallet">Bank to wallet</option>
+          <option value="account_to_account">Account to account</option>
+          <option value="account_to_wallet">Account to wallet</option>
         </select>
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
           <option value="">All statuses</option>
@@ -71,6 +90,24 @@ export default function TransactionsPage() {
           <option value="refunded">Refunded</option>
           <option value="reversed">Reversed</option>
         </select>
+        <label className="flex items-center gap-2 text-sm text-slate-500">
+          From
+          <input
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-500">
+          To
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </label>
         <Button type="submit" variant="outline">
           Apply
         </Button>
@@ -148,9 +185,13 @@ function TransactionModal({ transfer, onClose, onReversed }) {
       <div className="space-y-1 text-sm">
         <Row label="Type" value={transfer.type.replace(/_/g, ' ')} />
         <Row label="Status" value={transfer.status} />
-        <Row label="Amount" value={formatCurrency(transfer.amount)} />
+        <Row label="Amount sent" value={formatCurrency(transfer.amount)} />
         <Row label="Fee" value={formatCurrency(transfer.fee)} />
-        <Row label="Total" value={formatCurrency(transfer.total_amount)} />
+        {['wallet_to_wallet', 'account_to_account'].includes(transfer.type) ? (
+          <Row label="Recipient received" value={formatCurrency(transfer.amount - transfer.fee)} />
+        ) : (
+          <Row label="Total" value={formatCurrency(transfer.total_amount)} />
+        )}
         <Row label="Sender" value={transfer.sender?.name || '—'} />
         <Row label="Receiver" value={transfer.receiver?.name || '—'} />
         <Row label="Date" value={formatDateTime(transfer.completed_at || transfer.created_at)} />
