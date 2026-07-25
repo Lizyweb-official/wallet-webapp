@@ -8,6 +8,7 @@ import Button from '../components/Button'
 import * as adminApi from '../api/admin'
 import { apiErrorMessage } from '../api/client'
 import { formatDateTime } from '../utils/format'
+import { COUNTRIES } from '../constants/countries'
 
 const STATUS_COLORS = { active: 'green', deactivated: 'amber', deleted: 'red' }
 const TIER_COLORS = { basic: 'slate', verified: 'blue', premium: 'amber' }
@@ -26,6 +27,7 @@ export default function UsersPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [tier, setTier] = useState('')
+  const [nationality, setNationality] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -33,14 +35,21 @@ export default function UsersPage() {
   const load = useCallback(() => {
     setLoading(true)
     adminApi
-      .listUsers({ page, search: search || undefined, status: status || undefined, tier: tier || undefined, per_page: 15 })
+      .listUsers({
+        page,
+        search: search || undefined,
+        status: status || undefined,
+        tier: tier || undefined,
+        nationality: nationality || undefined,
+        per_page: 15,
+      })
       .then((res) => {
         setUsers(res.data)
         setMeta(res.meta)
       })
       .catch((err) => setError(apiErrorMessage(err)))
       .finally(() => setLoading(false))
-  }, [page, search, status, tier])
+  }, [page, search, status, tier, nationality])
 
   useEffect(() => {
     load()
@@ -74,6 +83,18 @@ export default function UsersPage() {
           <option value="basic">Basic</option>
           <option value="verified">Verified</option>
           <option value="premium">Premium</option>
+        </select>
+        <select
+          value={nationality}
+          onChange={(e) => setNationality(e.target.value)}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        >
+          <option value="">All nationalities</option>
+          {COUNTRIES.map((country) => (
+            <option key={country} value={country}>
+              {country}
+            </option>
+          ))}
         </select>
         <Button type="submit" variant="outline">
           Apply

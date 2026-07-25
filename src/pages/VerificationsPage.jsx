@@ -15,6 +15,7 @@ const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
 export default function VerificationsPage() {
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('pending')
+  const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -22,11 +23,11 @@ export default function VerificationsPage() {
   const load = useCallback(() => {
     setLoading(true)
     adminApi
-      .listVerifications({ status: status || undefined, per_page: 30 })
+      .listVerifications({ status: status || undefined, search: search || undefined, per_page: 30 })
       .then((res) => setItems(res.data))
       .catch((err) => setError(apiErrorMessage(err)))
       .finally(() => setLoading(false))
-  }, [status])
+  }, [status, search])
 
   useEffect(() => {
     load()
@@ -35,6 +36,24 @@ export default function VerificationsPage() {
   return (
     <div>
       <PageHeader title="Identity Verifications" subtitle="Review passport and citizen ID submissions and approve or reject them." />
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          load()
+        }}
+        className="mb-4 flex flex-wrap gap-3"
+      >
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search phone number"
+          className="w-56 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
+        />
+        <Button type="submit" variant="outline">
+          Apply
+        </Button>
+      </form>
 
       <div className="mb-4 flex gap-2">
         {['pending', 'approved', 'rejected', ''].map((s) => (

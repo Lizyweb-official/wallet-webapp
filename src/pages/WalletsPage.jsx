@@ -58,7 +58,10 @@ export default function WalletsPage() {
 
   return (
     <div>
-      <PageHeader title="Wallets" subtitle="View balances, freeze wallets, and make manual adjustments." />
+      <PageHeader
+        title="Wallets"
+        subtitle="Account is the admin-funded balance; Wallet is what users spend, send, and pay with. Adjustments default to Account."
+      />
 
       <form
         onSubmit={(e) => {
@@ -71,7 +74,7 @@ export default function WalletsPage() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search wallet number"
+          placeholder="Search phone number or wallet number"
           className="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none"
         />
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
@@ -93,7 +96,12 @@ export default function WalletsPage() {
           { key: 'user', label: 'Owner', render: (r) => (r.user ? `${r.user.name} (${r.user.phone})` : '—') },
           { key: 'nationality', label: 'Nationality', render: (r) => r.user?.nationality || '—' },
           { key: 'document_number', label: 'ID / Passport #', render: formatOwnerDocument },
-          { key: 'balance', label: 'Balance', render: (r) => formatCurrency(r.balance, r.currency) },
+          {
+            key: 'account_balance',
+            label: 'Account balance',
+            render: (r) => (r.user?.account_balance != null ? formatCurrency(r.user.account_balance, r.currency) : '—'),
+          },
+          { key: 'balance', label: 'Wallet balance', render: (r) => formatCurrency(r.balance, r.currency) },
           { key: 'frozen_balance', label: 'Frozen', render: (r) => formatCurrency(r.frozen_balance, r.currency) },
           { key: 'status', label: 'Status', render: (r) => <Badge color={STATUS_COLORS[r.status]}>{r.status}</Badge> },
           {
@@ -133,6 +141,7 @@ export default function WalletsPage() {
 }
 
 function AdjustWalletModal({ wallet, onClose, onDone }) {
+  const [bucket, setBucket] = useState('account')
   const [type, setType] = useState('credit')
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
@@ -148,7 +157,7 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
     }
     setSaving(true)
     try {
-      await adminApi.adjustWallet(wallet.id, { type, amount: Number(amount), reason: reason.trim() })
+      await adminApi.adjustWallet(wallet.id, { bucket, type, amount: Number(amount), reason: reason.trim() })
       onDone()
     } catch (err) {
       setError(apiErrorMessage(err))
@@ -161,6 +170,13 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
     <Modal open title={`Adjust ${wallet.wallet_number}`} onClose={onClose}>
       {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-slate-500">Balance</label>
+          <select value={bucket} onChange={(e) => setBucket(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="account">Account (admin-funded balance)</option>
+            <option value="wallet">Wallet (spendable balance)</option>
+          </select>
+        </div>
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-500">Type</label>
           <select value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">

@@ -24,7 +24,7 @@ export default function DashboardPage() {
     <div>
       <PageHeader title="Dashboard" subtitle="A snapshot of the wallet platform right now." />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Total users" value={stats.users.total} hint={`${stats.users.active} active`} />
         <StatCard
           label="Total wallet balance"
@@ -37,6 +37,11 @@ export default function DashboardPage() {
           hint={formatCurrency(stats.transactions.today_amount)}
         />
         <StatCard label="Pending verifications" value={stats.verifications.pending} hint="Needs review" />
+        <StatCard
+          label="Fees collected"
+          value={formatCurrency(stats.fees.total)}
+          hint={`${formatCurrency(stats.fees.today)} today`}
+        />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -64,6 +69,12 @@ export default function DashboardPage() {
           <h3 className="mb-3 text-sm font-bold text-slate-700">Transactions</h3>
           <Row label="Total (all time)" value={stats.transactions.total_count} />
           <Row label="Pending" value={stats.transactions.pending} />
+        </Card>
+
+        <Card>
+          <h3 className="mb-3 text-sm font-bold text-slate-700">Fees collected</h3>
+          <Row label="Today" value={formatCurrency(stats.fees.today)} />
+          <Row label="Total (all time)" value={formatCurrency(stats.fees.total)} />
         </Card>
 
         <Card>

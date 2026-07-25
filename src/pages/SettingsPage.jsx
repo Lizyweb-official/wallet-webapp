@@ -32,18 +32,14 @@ export default function SettingsPage() {
             <thead>
               <tr className="text-left text-xs uppercase text-slate-400">
                 <th className="pb-2">Tier</th>
-                <th className="pb-2">Daily</th>
                 <th className="pb-2">Monthly</th>
-                <th className="pb-2">Yearly</th>
               </tr>
             </thead>
             <tbody>
               {Object.entries(wallet.limits).map(([tier, limits]) => (
                 <tr key={tier} className="border-t border-slate-100">
                   <td className="py-2 capitalize font-medium text-slate-800">{tier}</td>
-                  <td className="py-2">{limits.daily ? formatCurrency(limits.daily) : 'Unlimited'}</td>
                   <td className="py-2">{limits.monthly ? formatCurrency(limits.monthly) : 'Unlimited'}</td>
-                  <td className="py-2">{limits.yearly ? formatCurrency(limits.yearly) : 'Unlimited'}</td>
                 </tr>
               ))}
             </tbody>
