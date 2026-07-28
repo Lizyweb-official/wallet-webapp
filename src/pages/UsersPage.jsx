@@ -31,6 +31,7 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [showAddUser, setShowAddUser] = useState(false)
 
   const load = useCallback(() => {
     setLoading(true)
@@ -63,7 +64,11 @@ export default function UsersPage() {
 
   return (
     <div>
-      <PageHeader title="Users" subtitle="Manage user status, tier, and admin roles." />
+      <PageHeader
+        title="Users"
+        subtitle="Manage user status, tier, and admin roles."
+        actions={<Button onClick={() => setShowAddUser(true)}>Add user</Button>}
+      />
 
       <form onSubmit={handleFilterSubmit} className="mb-4 flex flex-wrap gap-3">
         <input
@@ -140,7 +145,93 @@ export default function UsersPage() {
           }}
         />
       ) : null}
+
+      {showAddUser ? (
+        <AddUserModal
+          onClose={() => setShowAddUser(false)}
+          onCreated={() => {
+            setShowAddUser(false)
+            setPage(1)
+            load()
+          }}
+        />
+      ) : null}
     </div>
+  )
+}
+
+function AddUserModal({ onClose, onCreated }) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [nationality, setNationality] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!name.trim() || !phone.trim() || !nationality) {
+      setError('Name, phone, and nationality are all required.')
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await adminApi.createUser(name.trim(), phone.trim(), nationality)
+      onCreated()
+    } catch (err) {
+      setError(apiErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal open title="Add user" onClose={onClose}>
+      {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-slate-500">Full name</label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Alice Johnson"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-slate-500">Phone number</label>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/[^0-9+]/g, ''))}
+            placeholder="9876543210"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-slate-500">Nationality</label>
+          <select
+            value={nationality}
+            onChange={(e) => setNationality(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">Select nationality…</option>
+            {COUNTRIES.map((country) => (
+              <option key={country} value={country}>
+                {country}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="text-xs text-slate-400">
+          The account is created active and phone-verified — the user can request a login OTP right away. They'll be
+          asked to set a PIN on first login, same as any self-registered user.
+        </p>
+        <Button type="submit" loading={saving} className="w-full">
+          Create user
+        </Button>
+      </form>
+    </Modal>
   )
 }
 

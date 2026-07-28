@@ -5,6 +5,7 @@ export const getDashboard = () => api.get('/admin/dashboard')
 
 // Users
 export const listUsers = (params = {}) => api.get('/admin/users', { params })
+export const createUser = (name, phone, nationality) => api.post('/admin/users', { name, phone, nationality })
 export const getUser = (id) => api.get(`/admin/users/${id}`)
 export const updateUserStatus = (id, status) => api.put(`/admin/users/${id}/status`, { status })
 export const updateUserTier = (id, tier) => api.put(`/admin/users/${id}/tier`, { tier })
