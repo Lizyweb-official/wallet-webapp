@@ -15,7 +15,7 @@ const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
 function formatOwnerDocument(r) {
   if (!r.user?.document_number) return '—'
   const label = DOCUMENT_LABELS[r.user.document_type] || r.user.document_type
-  return `${r.user.document_number} (${label})`
+  return `${r.user.document_number}`
 }
 
 export default function WalletsPage() {
