@@ -17,7 +17,7 @@ const DOCUMENT_LABELS = { passport: 'Passport', citizen_id: 'Citizen ID' }
 function formatDocument(r) {
   if (!r.document_number) return '—'
   const label = DOCUMENT_LABELS[r.document_type] || r.document_type
-  return `${r.document_number} (${label})`
+  return `${r.document_number}`
 }
 
 export default function UsersPage() {
