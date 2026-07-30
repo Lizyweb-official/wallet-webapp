@@ -80,6 +80,7 @@ export default function TransactionsPage() {
           <option value="bank_to_wallet">Bank to wallet</option>
           <option value="account_to_account">Account to account</option>
           <option value="account_to_wallet">Account to wallet</option>
+          <option value="wallet_to_account">Wallet to account</option>
         </select>
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
           <option value="">All statuses</option>
