@@ -33,7 +33,7 @@ export default function AdminLayout() {
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-white">
             W
           </div>
-          <span className="text-lg font-extrabold text-slate-900">Wallet Admin</span>
+          <span className="text-lg font-extrabold text-slate-900">Zemapay Admin</span>
         </div>
 
         <nav className="flex-1 space-y-1 px-3">
