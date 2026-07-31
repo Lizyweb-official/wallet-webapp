@@ -145,8 +145,39 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
   const [type, setType] = useState('credit')
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
+  const [confirmMethod, setConfirmMethod] = useState('otp') // 'otp' | 'force'
+  const [otp, setOtp] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [adminPassword, setAdminPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+
+  const isDebit = type === 'debit'
+
+  const handleTypeChange = (value) => {
+    setType(value)
+    setOtp('')
+    setOtpSent(false)
+    setAdminPassword('')
+    setConfirmMethod('otp')
+  }
+
+  const handleSendOtp = async () => {
+    setError(null)
+    setSendingOtp(true)
+    try {
+      const res = await adminApi.sendWalletAdjustOtp(wallet.id)
+      setOtpSent(true)
+      if (res.data?.debug_otp) {
+        setError(`Dev only — OTP: ${res.data.debug_otp} (not shown in production)`)
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err))
+    } finally {
+      setSendingOtp(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -155,9 +186,24 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
       setError('Enter a valid amount and reason.')
       return
     }
+    if (isDebit && confirmMethod === 'otp' && !otp.trim()) {
+      setError("Enter the OTP the user read back to you, or switch to force debit.")
+      return
+    }
+    if (isDebit && confirmMethod === 'force' && !adminPassword) {
+      setError('Enter your admin password to force this debit.')
+      return
+    }
     setSaving(true)
     try {
-      await adminApi.adjustWallet(wallet.id, { bucket, type, amount: Number(amount), reason: reason.trim() })
+      await adminApi.adjustWallet(wallet.id, {
+        bucket,
+        type,
+        amount: Number(amount),
+        reason: reason.trim(),
+        ...(isDebit && confirmMethod === 'otp' ? { otp: otp.trim() } : {}),
+        ...(isDebit && confirmMethod === 'force' ? { force: true, admin_password: adminPassword } : {}),
+      })
       onDone()
     } catch (err) {
       setError(apiErrorMessage(err))
@@ -179,7 +225,7 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
         </div>
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-500">Type</label>
-          <select value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <select value={type} onChange={(e) => handleTypeChange(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <option value="credit">Credit (add funds)</option>
             <option value="debit">Debit (remove funds)</option>
           </select>
@@ -202,6 +248,57 @@ function AdjustWalletModal({ wallet, onClose, onDone }) {
             rows={2}
           />
         </div>
+
+        {isDebit ? (
+          <div className="space-y-3 border-t border-slate-100 pt-4">
+            <label className="block text-xs font-semibold text-slate-500">
+              Debits require the user's consent — confirm with an OTP sent to their phone, or force it with your own admin password.
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmMethod('otp')}
+                className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
+                  confirmMethod === 'otp' ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-300 text-slate-600'
+                }`}
+              >
+                Send OTP to user
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmMethod('force')}
+                className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
+                  confirmMethod === 'force' ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-300 text-slate-600'
+                }`}
+              >
+                Force debit
+              </button>
+            </div>
+
+            {confirmMethod === 'otp' ? (
+              <div className="space-y-2">
+                <Button type="button" variant="outline" loading={sendingOtp} onClick={handleSendOtp}>
+                  {otpSent ? 'Resend OTP' : 'Send OTP'}
+                </Button>
+                <input
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                  placeholder="6-digit OTP from the user"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            ) : (
+              <input
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                type="password"
+                placeholder="Your admin password"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            )}
+          </div>
+        ) : null}
+
         <Button type="submit" loading={saving} className="w-full">
           Apply adjustment
         </Button>
