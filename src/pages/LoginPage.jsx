@@ -34,7 +34,7 @@ export default function LoginPage() {
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-primary-500 text-2xl font-bold text-white">
             W
           </div>
-          <h1 className="text-xl font-extrabold text-slate-900">Wallet Admin</h1>
+          <h1 className="text-xl font-extrabold text-slate-900">Zemapay Admin</h1>
           <p className="mt-1 text-sm text-slate-500">Sign in with your admin username</p>
         </div>
 

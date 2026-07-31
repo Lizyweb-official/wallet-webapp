@@ -27,7 +27,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Total users" value={stats.users.total} hint={`${stats.users.active} active`} />
         <StatCard
-          label="Total wallet balance"
+          label="Total platform balance"
           value={formatCurrency(stats.wallets.total_balance)}
           hint={`${formatCurrency(stats.wallets.total_frozen)} frozen`}
         />
@@ -54,6 +54,8 @@ export default function DashboardPage() {
 
         <Card>
           <h3 className="mb-3 text-sm font-bold text-slate-700">Wallets</h3>
+          <Row label="Wallet balance (spendable)" value={formatCurrency(stats.wallets.total_wallet_balance)} />
+          <Row label="Account balance (admin-funded)" value={formatCurrency(stats.wallets.total_account_balance)} />
           <Row label="Active" value={stats.wallets.active} />
           <Row label="Frozen" value={stats.wallets.frozen} />
         </Card>
