@@ -18,6 +18,7 @@ export const listWallets = (params = {}) => api.get('/admin/wallets', { params }
 export const freezeWallet = (id) => api.post(`/admin/wallets/${id}/freeze`)
 export const unfreezeWallet = (id) => api.post(`/admin/wallets/${id}/unfreeze`)
 export const adjustWallet = (id, payload) => api.post(`/admin/wallets/${id}/adjust`, payload)
+export const sendWalletAdjustOtp = (id) => api.post(`/admin/wallets/${id}/adjust/send-otp`)
 
 // Transactions
 export const listTransactions = (params = {}) => api.get('/admin/transactions', { params })
