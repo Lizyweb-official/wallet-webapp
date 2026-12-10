@@ -67,3 +67,17 @@ export const getLimitsConfig = () => api.get('/admin/limits')
 
 // Logs
 export const getLogs = (lines = 200) => api.get('/admin/logs', { params: { lines } })
+
+// Recharge centers
+export const listRechargeCenters = (params = {}) => api.get('/admin/recharge-centers', { params })
+export const createRechargeCenter = (name, username, password) =>
+  api.post('/admin/recharge-centers', { name, username, password })
+export const getRechargeCenter = (id) => api.get(`/admin/recharge-centers/${id}`)
+export const getRechargeCenterHistory = (id, params = {}) =>
+  api.get(`/admin/recharge-centers/${id}/history`, { params })
+export const getRechargeCenterCollections = (id) => api.get(`/admin/recharge-centers/${id}/collections`)
+export const setRechargeCenterStatus = (id, status) => api.put(`/admin/recharge-centers/${id}/status`, { status })
+export const resetRechargeCenterPassword = (id, password) =>
+  api.put(`/admin/recharge-centers/${id}/password`, { password })
+export const collectRechargeCenterCash = (id, amount, notes, adminPassword) =>
+  api.post(`/admin/recharge-centers/${id}/collect`, { amount, notes, admin_password: adminPassword })

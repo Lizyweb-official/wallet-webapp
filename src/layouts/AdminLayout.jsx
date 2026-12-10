@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/transactions', label: 'Transactions' },
   { to: '/rewards', label: 'Rewards' },
   { to: '/verifications', label: 'Verifications' },
+  { to: '/recharge-centers', label: 'Recharge Centers' },
   { to: '/reports', label: 'Reports' },
   { to: '/notifications', label: 'Notifications' },
   { to: '/roles', label: 'Roles & Permissions' },
