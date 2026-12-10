@@ -56,6 +56,7 @@ export default function DashboardPage() {
           <h3 className="mb-3 text-sm font-bold text-slate-700">Wallets</h3>
           <Row label="Wallet balance (spendable)" value={formatCurrency(stats.wallets.total_wallet_balance)} />
           <Row label="Account balance (admin-funded)" value={formatCurrency(stats.wallets.total_account_balance)} />
+          <Row label="Collected from centers" value={formatCurrency(stats.wallets.total_center_collected)} />
           <Row label="Active" value={stats.wallets.active} />
           <Row label="Frozen" value={stats.wallets.frozen} />
         </Card>

@@ -1,4 +1,4 @@
-export default function Table({ columns, rows, rowKey, emptyMessage = 'No records found.' }) {
+export default function Table({ columns, rows, rowKey, emptyMessage = 'No records found.', onRowClick }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
       <table className="w-full min-w-max text-left text-sm">
@@ -20,7 +20,11 @@ export default function Table({ columns, rows, rowKey, emptyMessage = 'No record
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+              <tr
+                key={rowKey(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={`border-b border-slate-100 last:border-0 hover:bg-slate-50 ${onRowClick ? 'cursor-pointer' : ''}`}
+              >
                 {columns.map((col) => (
                   <td key={col.key} className="whitespace-nowrap px-4 py-3 text-slate-700">
                     {col.render ? col.render(row) : row[col.key]}
